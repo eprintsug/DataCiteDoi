@@ -52,7 +52,11 @@ sub output_dataobj
     #RM We pass in the DOI from Event::DataCite... or from --args on the cmd line
 
     my $thisdoi = $opts{doi};
-    $thisdoi = $dataobj->get_value( "id_number" ) unless defined $opts{doi};
+    if( !defined $thisdoi )
+    {
+        my $doi_field = $repo->get_conf( "datacitedoi", $class."doifield" );
+        $thisdoi = $dataobj->get_value( $doi_field ) if defined $doi_field && length $doi_field;
+    }
 
     #RM coin a DOI if either
         # - not come via event or
